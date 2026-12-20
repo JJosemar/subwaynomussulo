@@ -199,9 +199,23 @@ function Checkout() {
                 <div className="checkout-payment-method">
                   <h4>1. Multicaixa Express</h4>
                   <div className="checkout-payment-values">
-                    <div className="checkout-payment-value"><span>Entidade</span><strong>00525</strong></div>
-                    <div className="checkout-payment-value checkout-payment-reference"><span>Referência</span><div className="checkout-reference-row"><strong>963639653</strong><button className="checkout-copy-button" type="button" onClick={copyReference} aria-label="Copiar referência" title="Copiar referência">{referenceCopied ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar</>}</button></div></div>
-                    <div className="checkout-payment-value checkout-payment-amount"><span>Valor a pagar</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
+                    <div className="checkout-payment-value">
+                      <span className="checkout-payment-label">Entidade</span>
+                      <strong className="checkout-payment-number">00525</strong>
+                    </div>
+                    <div className="checkout-payment-value checkout-payment-reference">
+                      <span className="checkout-payment-label">Referência</span>
+                      <div className="checkout-reference-row">
+                        <strong className="checkout-payment-number">963639653</strong>
+                        <button className="checkout-copy-button" type="button" onClick={copyReference} aria-label="Copiar referência" title="Copiar referência">
+                          {referenceCopied ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar</>}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="checkout-payment-value checkout-payment-amount">
+                      <span className="checkout-payment-label">Valor a pagar</span>
+                      <strong className="checkout-payment-number">{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong>
+                    </div>
                   </div>
                 </div>
                 <h4 className="checkout-payment-steps-title">Passo a passo</h4>
