@@ -78,7 +78,18 @@ function Checkout() {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<ReceiptAnalysis | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);\n  const [referenceCopied, setReferenceCopied] = useState(false);\n\n  async function copyReference() {\n    try {\n      await navigator.clipboard.writeText("963639653");\n      setReferenceCopied(true);\n      window.setTimeout(() => setReferenceCopied(false), 1800);\n    } catch {\n      setError("Não foi possível copiar automaticamente. Selecione e copie a referência.");\n    }\n  }
+  const [analyzing, setAnalyzing] = useState(false);
+  const [referenceCopied, setReferenceCopied] = useState(false);
+
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText("963639653");
+      setReferenceCopied(true);
+      window.setTimeout(() => setReferenceCopied(false), 1800);
+    } catch {
+      setError("Não foi possível copiar automaticamente. Selecione e copie a referência.");
+    }
+  }
 
   function continueToReceipt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
