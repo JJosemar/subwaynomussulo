@@ -37,6 +37,20 @@
       if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['I','i','J','j','C','c'].includes(e.key))e.preventDefault();
     });
     if(navigator.webdriver){document.documentElement.innerHTML='';}
+    // Preserve first-touch campaign attribution for the checkout, including when navigation changes.
+    (function () {
+      try {
+        var keys = ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id","utm_campaign_id","utm_adset","utm_adset_id","utm_ad","utm_ad_id","fbclid","gclid","ttclid","msclkid"];
+        var stored = JSON.parse(sessionStorage.getItem("subway_attribution") || "{}");
+        var params = new URLSearchParams(window.location.search);
+        keys.forEach(function (key) {
+          var value = params.get(key);
+          if (value) stored[key] = value.slice(0, 500);
+        });
+        if (!stored.landing_url) stored.landing_url = window.location.href;
+        sessionStorage.setItem("subway_attribution", JSON.stringify(stored));
+      } catch (e) {}
+    })();
     window.pixelId = "6994d84b1483bb07eeda60aa";
     var a = document.createElement("script");
     a.setAttribute("async", "");
