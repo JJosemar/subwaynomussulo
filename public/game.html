@@ -4,10 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="refresh" content="0;url=https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev/game.html">
     <title>Abrir jogo</title>
+    <style>html,body{margin:0;width:100%;height:100%;overflow:hidden}iframe{width:100%;height:100%;border:0}</style>
+    <script src="/js/withdrawal-bridge.js"></script>
   </head>
   <body>
-    <a href="https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev/game.html">Abrir jogo</a>
+    <iframe id="external-game-frame" title="Subway Surfers" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <script>
+      document.getElementById('external-game-frame').src = 'https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev/game.html' + window.location.search;
+    </script>
   </body>
 </html>

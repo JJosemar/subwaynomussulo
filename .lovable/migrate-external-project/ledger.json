@@ -28,6 +28,13 @@
       "outcome": "preserve original URLs and scripts without changing their behavior",
       "status": "unverified",
       "next_action": "browser verification omitted at user request"
+    },
+    {
+      "capability": "SACAR to supplied withdrawal funnel",
+      "source": "saveweb2zip-com-subwaysurfao-lovable-app_1.zip and external game message protocol",
+      "outcome": "preserve uploaded source; add an origin-checked bridge from the external game to /?step=withdraw",
+      "status": "implemented",
+      "next_action": "external game behavior remains unverified; browser not opened"
     }
   ]
 }
