@@ -242,3 +242,29 @@
 .checkout-ai-loading { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--checkout-gold); font-size: 13px; margin: 18px 0; }
 .checkout-ai-loading svg { animation: checkout-ai-spin 1s linear infinite; }
 @keyframes checkout-ai-spin { to { transform: rotate(360deg); } }
+
+/* Keep the payment reference and copy control on one line. */
+.subway-checkout .checkout-payment-reference .checkout-reference-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+.subway-checkout .checkout-payment-reference .checkout-reference-row .checkout-payment-number {
+  display: inline-block !important;
+  flex: 0 1 auto;
+  width: auto !important;
+  min-width: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+.subway-checkout .checkout-payment-reference .checkout-copy-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
