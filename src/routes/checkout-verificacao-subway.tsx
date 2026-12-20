@@ -14,6 +14,51 @@ type ReceiptAnalysis = {
   summary: string;
 };
 
+const ATTRIBUTION_KEYS = [
+  "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+  "utm_id", "utm_campaign_id", "utm_adset", "utm_adset_id", "utm_ad",
+  "utm_ad_id", "fbclid", "gclid", "ttclid", "msclkid",
+] as const;
+
+function getAttributionPayload() {
+  let saved: Record<string, string> = {};
+  try {
+    const raw = window.sessionStorage.getItem("subway_attribution");
+    if (raw) saved = JSON.parse(raw) as Record<string, string>;
+  } catch {
+    // Storage can be unavailable; current URL parameters are still collected.
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const attribution: Record<string, string> = { ...saved };
+  for (const key of ATTRIBUTION_KEYS) {
+    const value = params.get(key);
+    if (value) attribution[key] = value.slice(0, 500);
+  }
+
+  try {
+    window.sessionStorage.setItem("subway_attribution", JSON.stringify(attribution));
+  } catch {
+    // Continue without persistence if browser storage is unavailable.
+  }
+
+  const cookies = Object.fromEntries(
+    document.cookie.split(";").map((part) => {
+      const separator = part.indexOf("=");
+      return separator < 0
+        ? [part.trim(), ""]
+        : [part.slice(0, separator).trim(), decodeURIComponent(part.slice(separator + 1).trim())];
+    }),
+  );
+
+  return {
+    ...attribution,
+    fbp: cookies._fbp || "",
+    fbc: cookies._fbc || "",
+    event_source_url: window.location.href,
+  };
+}
+
 export const Route = createFileRoute("/checkout-verificacao-subway")({
   head: () => ({ meta: [
     { title: "Checkout — Verificação Subway Surf" },
@@ -72,7 +117,11 @@ function Checkout() {
       const response = await fetch("/api/analyze-receipt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mimeType: file.type, base64 }),
+        body: JSON.stringify({
+          mimeType: file.type,
+          base64,
+          attribution: getAttributionPayload(),
+        }),
       });
       const result = await response.json() as { analysis?: ReceiptAnalysis; error?: string };
       if (!response.ok || !result.analysis) throw new Error(result.error || "Não foi possível analisar o comprovativo.");
