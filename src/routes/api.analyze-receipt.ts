@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/analyze-receipt")({
       POST: async ({ request }) => {
         const origin = request.headers.get("origin");
         const requestUrl = new URL(request.url);
-        if (origin && new URL(origin).host !== requestUrl.host) {
+        if (!origin || new URL(origin).host !== requestUrl.host) {
           return json({ error: "Origem do pedido não autorizada." }, 403);
         }
 
@@ -71,6 +71,8 @@ Responde SOMENTE com JSON válido neste formato:
             method: "POST",
             headers: {
               Authorization: `Bearer ${apiKey}`,
+              "Lovable-API-Key": apiKey,
+              "X-Lovable-AIG-SDK": "tanstack-ai",
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
