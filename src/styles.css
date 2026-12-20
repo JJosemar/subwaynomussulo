@@ -156,3 +156,41 @@
     color: var(--color-foreground);
   }
 }
+
+@font-face { font-family: SubwayDisplay; src: url('/fonts/lilita-one.woff2') format('woff2'); font-display: swap; }
+.subway-checkout { --checkout-bg: oklch(0.22 0.055 254); --checkout-card: oklch(0.29 0.065 252); --checkout-ink: oklch(0.98 0.01 90); --checkout-muted: oklch(0.79 0.035 244); --checkout-gold: oklch(0.88 0.17 91); --checkout-edge: oklch(0.44 0.07 249); --checkout-shadow: oklch(0.16 0.05 254); --checkout-error: oklch(0.83 0.12 25); min-height: 100vh; background: radial-gradient(ellipse at top, oklch(0.37 0.11 248), var(--checkout-bg) 65%); color: var(--checkout-ink); font-family: Arial, sans-serif; padding-bottom: 36px; }
+.checkout-test-banner { background: var(--checkout-gold); color: var(--checkout-bg); font-size: 11px; font-weight: 900; text-align: center; padding: 11px 12px; letter-spacing: 1px; }
+.checkout-wrap { max-width: 520px; margin: auto; padding: 24px 18px; }
+.checkout-back { display: inline-flex; align-items: center; gap: 8px; color: var(--checkout-muted); font-size: 13px; text-decoration: none; }
+.checkout-heading { text-align: center; margin: 28px 0; }
+.checkout-kicker { font-family: SubwayDisplay, sans-serif; color: var(--checkout-gold); font-size: 24px; letter-spacing: 2px; }
+.checkout-heading h1 { font-family: SubwayDisplay, sans-serif; font-size: clamp(30px, 8vw, 40px); margin: 8px 0; }
+.checkout-heading p, .checkout-helper { color: var(--checkout-muted); font-size: 14px; line-height: 1.6; }
+.checkout-steps { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--checkout-muted); margin-bottom: 20px; }
+.checkout-steps span { border-bottom: 3px solid var(--checkout-edge); padding-bottom: 10px; flex: 1; text-align: center; }
+.checkout-steps .active { border-color: var(--checkout-gold); color: var(--checkout-gold); font-weight: 800; }
+.checkout-card { background: var(--checkout-card); border: 2px solid var(--checkout-edge); border-radius: 20px; padding: 24px; margin-bottom: 18px; box-shadow: 0 6px 0 var(--checkout-shadow); }
+.checkout-product-row { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 16px; }
+.checkout-product-row img { border-radius: 18px; }
+.checkout-tag { color: var(--checkout-gold); font-size: 10px; letter-spacing: 1px; font-weight: 900; }
+.checkout-card h2 { font-family: SubwayDisplay, sans-serif; font-size: 23px; line-height: 1.15; margin: 7px 0; }
+.checkout-product-row p { color: var(--checkout-muted); font-size: 12px; margin: 6px 0; }
+.checkout-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--checkout-edge); padding-top: 18px; margin-top: 22px; }
+.checkout-total strong { color: var(--checkout-gold); font-family: SubwayDisplay, sans-serif; font-size: 30px; white-space: nowrap; }
+.checkout-disclaimer { display: flex; align-items: flex-start; gap: 10px; color: var(--checkout-muted); font-size: 12px; line-height: 1.5; margin: 16px 0 0; }
+.checkout-disclaimer svg { flex-shrink: 0; color: var(--checkout-gold); }
+.checkout-upload { display: flex; flex-direction: column; align-items: center; gap: 12px; border: 2px dashed var(--checkout-edge); border-radius: 14px; padding: 26px 14px; text-align: center; cursor: pointer; margin: 18px 0 10px; }
+.checkout-upload svg { color: var(--checkout-gold); }
+.checkout-upload strong { overflow-wrap: anywhere; font-size: 14px; }
+.checkout-upload span { color: var(--checkout-muted); font-size: 12px; }
+.checkout-file { display: block; max-width: 100%; font-size: 12px; margin-bottom: 20px; }
+.checkout-file::file-selector-button { background: var(--checkout-card); color: var(--checkout-ink); border: 1px solid var(--checkout-edge); border-radius: 6px; padding: 6px 10px; margin-right: 8px; cursor: pointer; }
+.checkout-button { display: block; width: 100%; border: 0; border-radius: 12px; background: var(--checkout-gold); color: var(--checkout-bg); font-family: SubwayDisplay, sans-serif; font-size: 17px; text-align: center; padding: 18px 12px; box-shadow: 0 4px 0 oklch(0.61 0.13 83); text-decoration: none; cursor: pointer; }
+.checkout-button:disabled { opacity: .6; cursor: wait; }
+.subway-checkout :focus-visible { outline: 3px solid var(--checkout-gold); outline-offset: 4px; }
+.checkout-private { display: flex; justify-content: center; gap: 6px; font-size: 11px; color: var(--checkout-muted); margin: 18px 0 0; }
+.checkout-error { color: var(--checkout-error); font-size: 13px; margin-bottom: 15px; }
+.checkout-success { text-align: center; }
+.checkout-success > svg { color: var(--checkout-gold); margin: 0 auto 15px; }
+.checkout-success p { color: var(--checkout-muted); font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+.checkout-footer { color: var(--checkout-muted); text-align: center; font-size: 11px; padding: 12px 0; }

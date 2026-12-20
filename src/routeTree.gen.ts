@@ -10,33 +10,44 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CheckoutVerificacaoSubwayRouteImport } from './routes/checkout-verificacao-subway'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutVerificacaoSubwayRoute =
+  CheckoutVerificacaoSubwayRouteImport.update({
+    id: '/checkout-verificacao-subway',
+    path: '/checkout-verificacao-subway',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/checkout-verificacao-subway'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/checkout-verificacao-subway'
+  id: '__root__' | '/' | '/checkout-verificacao-subway'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CheckoutVerificacaoSubwayRoute: typeof CheckoutVerificacaoSubwayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +59,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout-verificacao-subway': {
+      id: '/checkout-verificacao-subway'
+      path: '/checkout-verificacao-subway'
+      fullPath: '/checkout-verificacao-subway'
+      preLoaderRoute: typeof CheckoutVerificacaoSubwayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CheckoutVerificacaoSubwayRoute: CheckoutVerificacaoSubwayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
