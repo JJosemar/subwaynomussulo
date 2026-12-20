@@ -238,7 +238,7 @@ function Checkout() {
                       <div className="checkout-reference-row">
                         <strong className="checkout-payment-number">963639653</strong>
                         <button className="checkout-copy-button" type="button" onClick={copyReference} aria-label="Copiar referência" title="Copiar referência">
-                          {referenceCopied ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar</>}
+                          {referenceCopied ? <Check size={16} /> : <Copy size={16} />}
                         </button>
                       </div>
                     </div>
