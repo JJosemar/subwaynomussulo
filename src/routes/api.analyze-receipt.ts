@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 
 type ReceiptAnalysis = {
@@ -20,6 +21,68 @@ function json(data: unknown, status = 200) {
       "x-content-type-options": "nosniff",
     },
   });
+}
+
+function digits(value: string | null) {
+  return (value ?? "").replace(/\\D/g, "");
+}
+
+async function sendMetaPurchase(request: Request, receiptBase64: string) {
+  const pixelId = process.env.META_PIXEL_ID;
+  const accessToken = process.env.META_ACCESS_TOKEN;
+  if (!pixelId || !accessToken) {
+    return { status: "not_configured" as const };
+  }
+
+  const apiVersion = process.env.META_GRAPH_API_VERSION || "v26.0";
+  const eventId = createHash("sha256").update(receiptBase64).digest("hex");
+  const requestUrl = new URL(request.url);
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const clientIp = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || undefined;
+  const userAgent = request.headers.get("user-agent") || undefined;
+  const referer = request.headers.get("referer") || requestUrl.origin;
+
+  const event: Record<string, unknown> = {
+    event_name: "Purchase",
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: eventId,
+    action_source: "website",
+    event_source_url: referer,
+    user_data: {
+      ...(clientIp ? { client_ip_address: clientIp } : {}),
+      ...(userAgent ? { client_user_agent: userAgent } : {}),
+    },
+    custom_data: {
+      currency: "AOA",
+      value: 4500,
+      content_name: "Verificação Subway Surf",
+      content_type: "product",
+      order_id: eventId,
+      payment_method: "multicaixa_express",
+      payment_entity: "00525",
+      payment_reference: "963639653",
+    },
+  };
+
+  try {
+    const response = await fetch(`https://graph.facebook.com/${apiVersion}/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(accessToken)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: [event] }),
+    });
+    const result = await response.json().catch(() => ({})) as {
+      events_received?: number;
+      error?: { message?: string; code?: number };
+    };
+    if (!response.ok || result.error) {
+      console.error("Meta CAPI Purchase error:", response.status, result.error?.code, result.error?.message);
+      return { status: "error" as const };
+    }
+    return { status: "sent" as const, eventsReceived: result.events_received ?? 1 };
+  } catch (error) {
+    console.error("Meta CAPI request failed:", error);
+    return { status: "error" as const };
+  }
 }
 
 export const Route = createFileRoute("/api/analyze-receipt")({
@@ -101,7 +164,7 @@ Responde SOMENTE com JSON válido neste formato:
             choices?: Array<{ message?: { content?: string | null } }>;
           };
           const raw = payload.choices?.[0]?.message?.content;
-          if (!raw) return json({ error: "A IA não devolveu uma análise válida. Tente novamente." }, 502);
+          if (!raw) return json({ error: "A análise não devolveu um resultado válido. Tente novamente." }, 502);
 
           const parsed = JSON.parse(raw) as Partial<ReceiptAnalysis>;
           const validStatus = parsed.status === "consistent" || parsed.status === "review" || parsed.status === "inconsistent";
@@ -118,7 +181,18 @@ Responde SOMENTE com JSON válido neste formato:
             summary: typeof parsed.summary === "string" ? parsed.summary.slice(0, 400) : "Análise documental concluída.",
           };
 
-          return json({ analysis: result });
+          // Só envia Purchase se os três dados essenciais forem lidos e corresponderem exatamente.
+          // A análise visual não confirma que os fundos entraram na conta bancária.
+          const approvedByDocument = result.status === "consistent"
+            && digits(result.entity) === "00525"
+            && digits(result.reference) === "963639653"
+            && digits(result.amount) === "4500";
+
+          const metaEvent = approvedByDocument
+            ? await sendMetaPurchase(request, base64)
+            : { status: "not_sent" as const };
+
+          return json({ analysis: result, metaEvent });
         } catch (error) {
           console.error("Receipt analysis failed:", error);
           return json({ error: "Ocorreu um erro durante a análise. Tente novamente." }, 502);
