@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Upload, CheckCircle2, LockKeyhole } from "lucide-react";
+import { Upload, CheckCircle2, LockKeyhole, ArrowLeft } from "lucide-react";
 import { checkoutProduct, validateReceipt } from "@/lib/checkout";
 
 export const Route = createFileRoute("/checkout-verificacao-subway")({
@@ -17,25 +17,38 @@ export const Route = createFileRoute("/checkout-verificacao-subway")({
 });
 
 function Checkout() {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [customer, setCustomer] = useState({ name: "", email: "", phone: "" });
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  function submit(event: FormEvent<HTMLFormElement>) {
+
+  function continueToReceipt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file) { setError("Selecione um comprovativo para continuar."); return; }
+    setError(null);
+    setStep(2);
+  }
+
+  function submitReceipt(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!file) {
+      setError("Selecione um comprovativo para continuar.");
+      return;
+    }
     const invalid = validateReceipt(file);
     setError(invalid);
     // Test-only form: never send customer fields or the receipt to a service.
     if (!invalid) setSubmitted(true);
   }
+
   return (
     <main className="subway-checkout">
       <div className="checkout-test-banner">VERIFICAÇÃO SUBWAY SURF</div>
       <div className="checkout-wrap">
         <header className="checkout-heading">
           <span className="checkout-kicker">SUBWAY SURF</span>
-          <h1>Finalize a sua verificação</h1>
-          <p>Preencha os seus dados e selecione o comprovativo.</p>
+          <h1>{step === 1 ? "Finalize a sua verificação" : "Quase a terminar"}</h1>
+          <p>{step === 1 ? "Preencha os seus dados para continuar." : "Agora, selecione o comprovativo para concluir."}</p>
         </header>
         <section className="checkout-card" aria-labelledby="checkout-product">
           <div className="checkout-product-row">
@@ -44,21 +57,52 @@ function Checkout() {
           </div>
           <div className="checkout-total"><span>Total</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
         </section>
-        <section className="checkout-card" aria-labelledby="receipt-title">
-          {submitted ? <div className="checkout-success" role="status"><CheckCircle2 size={48} /><h2>Etapa concluída!</h2><p>Os dados e o comprovativo não foram enviados nem guardados.</p></div> : <form onSubmit={submit} autoComplete="off">
-            <h2 id="receipt-title">Os seus dados</h2>
-            <div className="checkout-fields">
-              <label htmlFor="customer-name">Nome completo<input id="customer-name" type="text" required minLength={2} maxLength={100} placeholder="O seu nome completo" /></label>
-              <label htmlFor="customer-email">Email<input id="customer-email" type="email" required maxLength={254} placeholder="nome@exemplo.com" inputMode="email" /></label>
-              <label htmlFor="customer-phone">Número de telefone<input id="customer-phone" type="tel" required minLength={7} maxLength={20} pattern="[+0-9 ()\\-]{7,20}" title="Introduza um número de telefone com 7 a 20 caracteres." placeholder="+244 900 000 000" inputMode="tel" /></label>
+        <section className="checkout-card" aria-labelledby={step === 1 ? "customer-title" : "receipt-title"}>
+          {submitted ? (
+            <div className="checkout-success" role="status">
+              <CheckCircle2 size={48} />
+              <h2>Etapa concluída!</h2>
+              <p>Os dados e o comprovativo não foram enviados nem guardados.</p>
             </div>
-            <h3 className="checkout-section-title">Comprovativo</h3>
-            <label className="checkout-upload" htmlFor="receipt"><Upload size={28} /><strong>{file ? file.name : "Selecionar comprovativo"}</strong><span>JPG, PNG ou PDF · Até 5 MB</span></label>
-            <input id="receipt" className="checkout-file" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => { const next = event.target.files?.[0] ?? null; setFile(next); setError(next ? validateReceipt(next) : null); }} />
-            {error && <p className="checkout-error" role="alert">{error}</p>}
-            <button className="checkout-button" type="submit">CONCLUIR</button>
-            <p className="checkout-private"><LockKeyhole size={14} /> Dados e comprovativo não são enviados nem guardados.</p>
-          </form>}
+          ) : step === 1 ? (
+            <form onSubmit={continueToReceipt} autoComplete="off">
+              <h2 id="customer-title">Os seus dados</h2>
+              <div className="checkout-fields">
+                <label htmlFor="customer-name">Nome completo
+                  <input id="customer-name" type="text" required minLength={2} maxLength={100} placeholder="O seu nome completo" value={customer.name} onChange={(event) => setCustomer((current) => ({ ...current, name: event.target.value }))} />
+                </label>
+                <label htmlFor="customer-email">Email
+                  <input id="customer-email" type="email" required maxLength={254} placeholder="nome@exemplo.com" inputMode="email" value={customer.email} onChange={(event) => setCustomer((current) => ({ ...current, email: event.target.value }))} />
+                </label>
+                <label htmlFor="customer-phone">Número de telefone
+                  <input id="customer-phone" type="tel" required minLength={7} maxLength={20} pattern="[+0-9 ()\\-]{7,20}" title="Introduza um número de telefone com 7 a 20 caracteres." placeholder="+244 900 000 000" inputMode="tel" value={customer.phone} onChange={(event) => setCustomer((current) => ({ ...current, phone: event.target.value }))} />
+                </label>
+              </div>
+              <button className="checkout-button" type="submit">CONTINUAR</button>
+              <p className="checkout-private"><LockKeyhole size={14} /> Os seus dados não são enviados nem guardados.</p>
+            </form>
+          ) : (
+            <form onSubmit={submitReceipt} autoComplete="off">
+              <h2 id="receipt-title">Etapa 2 — Comprovativo</h2>
+              <p>Selecione o comprovativo para concluir esta etapa.</p>
+              <label className="checkout-upload" htmlFor="receipt">
+                <Upload size={28} />
+                <strong>{file ? file.name : "Selecionar comprovativo"}</strong>
+                <span>JPG, PNG ou PDF · Até 5 MB</span>
+              </label>
+              <input id="receipt" className="checkout-file" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => {
+                const next = event.target.files?.[0] ?? null;
+                setFile(next);
+                setError(next ? validateReceipt(next) : null);
+              }} />
+              {error && <p className="checkout-error" role="alert">{error}</p>}
+              <button className="checkout-button" type="submit">CONCLUIR</button>
+              <button className="checkout-button" type="button" onClick={() => { setError(null); setStep(1); }}>
+                <ArrowLeft size={16} /> VOLTAR
+              </button>
+              <p className="checkout-private"><LockKeyhole size={14} /> Dados e comprovativo não são enviados nem guardados.</p>
+            </form>
+          )}
         </section>
         <footer className="checkout-footer">Subway Surf</footer>
       </div>
