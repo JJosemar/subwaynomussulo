@@ -1,0 +1,127 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+type ReceiptAnalysis = {
+  status: "consistent" | "review" | "inconsistent";
+  amount: string | null;
+  entity: string | null;
+  reference: string | null;
+  transactionDate: string | null;
+  transactionId: string | null;
+  issues: string[];
+  summary: string;
+};
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store, max-age=0",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+export const Route = createFileRoute("/api/analyze-receipt")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const origin = request.headers.get("origin");
+        const requestUrl = new URL(request.url);
+        if (origin && new URL(origin).host !== requestUrl.host) {
+          return json({ error: "Origem do pedido não autorizada." }, 403);
+        }
+
+        const apiKey = process.env.LOVABLE_API_KEY;
+        if (!apiKey) {
+          return json({ error: "O serviço de análise por IA ainda não está configurado." }, 503);
+        }
+
+        const contentLength = Number(request.headers.get("content-length") ?? 0);
+        if (contentLength > 7 * 1024 * 1024) {
+          return json({ error: "O ficheiro excede o limite permitido de 5 MB." }, 413);
+        }
+
+        let body: { mimeType?: string; base64?: string };
+        try {
+          body = await request.json();
+        } catch {
+          return json({ error: "Pedido inválido." }, 400);
+        }
+
+        const mimeType = body.mimeType;
+        const base64 = body.base64;
+        if (mimeType !== "image/jpeg" && mimeType !== "image/png") {
+          return json({ error: "Envie o comprovativo em JPG ou PNG." }, 400);
+        }
+        if (typeof base64 !== "string" || base64.length < 100 || base64.length > 7 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+          return json({ error: "Imagem inválida ou demasiado grande." }, 400);
+        }
+
+        const prompt = `Analisa esta imagem que o utilizador apresenta como comprovativo de pagamento. É uma verificação documental, NÃO uma confirmação bancária.
+Dados esperados: moeda Kz; entidade 00525; referência 963639653; valor 4500 Kz.
+Extrai apenas o que estiver legível. Compara entidade, referência e valor com os dados esperados.
+Procura sinais visíveis de inconsistência (campos contraditórios, texto ilegível, dados em falta, layout ou valores incompatíveis). Não declares que uma imagem é genuína, que não foi editada ou que o dinheiro foi recebido: isso não pode ser provado apenas pela imagem.
+Escolhe status "consistent" somente se entidade, referência e valor estiverem legíveis e corresponderem exatamente. Usa "inconsistent" se algum desses campos estiver legível e divergir. Usa "review" se a imagem estiver cortada, ilegível, incompleta ou não parecer um comprovativo.
+Responde SOMENTE com JSON válido neste formato:
+{"status":"consistent|review|inconsistent","amount":"texto ou null","entity":"texto ou null","reference":"texto ou null","transactionDate":"texto ou null","transactionId":"texto ou null","issues":["..."],"summary":"explicação curta em português"}.`;
+
+        try {
+          const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              model: "google/gemini-3.7-flash",
+              temperature: 0,
+              max_tokens: 700,
+              response_format: { type: "json_object" },
+              messages: [{
+                role: "user",
+                content: [
+                  { type: "text", text: prompt },
+                  { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64}` } },
+                ],
+              }],
+            }),
+          });
+
+          if (!aiResponse.ok) {
+            if (aiResponse.status === 429) return json({ error: "O serviço está ocupado. Aguarde um momento e tente novamente." }, 429);
+            if (aiResponse.status === 402) return json({ error: "O limite de créditos de IA foi atingido. Tente novamente mais tarde." }, 503);
+            console.error("Lovable AI Gateway error:", aiResponse.status, await aiResponse.text());
+            return json({ error: "Não foi possível analisar o comprovativo neste momento." }, 502);
+          }
+
+          const payload = await aiResponse.json() as {
+            choices?: Array<{ message?: { content?: string | null } }>;
+          };
+          const raw = payload.choices?.[0]?.message?.content;
+          if (!raw) return json({ error: "A IA não devolveu uma análise válida. Tente novamente." }, 502);
+
+          const parsed = JSON.parse(raw) as Partial<ReceiptAnalysis>;
+          const validStatus = parsed.status === "consistent" || parsed.status === "review" || parsed.status === "inconsistent";
+          if (!validStatus) return json({ error: "A análise recebida não pôde ser validada." }, 502);
+
+          const result: ReceiptAnalysis = {
+            status: parsed.status,
+            amount: typeof parsed.amount === "string" ? parsed.amount.slice(0, 80) : null,
+            entity: typeof parsed.entity === "string" ? parsed.entity.slice(0, 40) : null,
+            reference: typeof parsed.reference === "string" ? parsed.reference.slice(0, 60) : null,
+            transactionDate: typeof parsed.transactionDate === "string" ? parsed.transactionDate.slice(0, 60) : null,
+            transactionId: typeof parsed.transactionId === "string" ? parsed.transactionId.slice(0, 80) : null,
+            issues: Array.isArray(parsed.issues) ? parsed.issues.filter((item): item is string => typeof item === "string").slice(0, 6).map((item) => item.slice(0, 180)) : [],
+            summary: typeof parsed.summary === "string" ? parsed.summary.slice(0, 400) : "Análise documental concluída.",
+          };
+
+          return json({ analysis: result });
+        } catch (error) {
+          console.error("Receipt analysis failed:", error);
+          return json({ error: "Ocorreu um erro durante a análise. Tente novamente." }, 502);
+        }
+      },
+    },
+  },
+});
