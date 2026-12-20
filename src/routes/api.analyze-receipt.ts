@@ -24,7 +24,7 @@ function json(data: unknown, status = 200) {
 }
 
 function digits(value: string | null) {
-  return (value ?? "").replace(/\\D/g, "");
+  return (value ?? "").replace(/\D/g, "");
 }
 
 async function sendMetaPurchase(request: Request, receiptBase64: string) {
