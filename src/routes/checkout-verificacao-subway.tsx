@@ -17,9 +17,9 @@ type ReceiptAnalysis = {
 export const Route = createFileRoute("/checkout-verificacao-subway")({
   head: () => ({ meta: [
     { title: "Checkout — Verificação Subway Surf" },
-    { name: "description", content: "Checkout Subway Surf com análise automática do comprovativo por IA." },
+    { name: "description", content: "Checkout Subway Surf com envio e verificação do comprovativo." },
     { property: "og:title", content: "Verificação Subway Surf — Checkout" },
-    { property: "og:description", content: "Envie o comprovativo para análise documental automática." },
+    { property: "og:description", content: "Envie o comprovativo para verificação." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" },
@@ -78,7 +78,7 @@ function Checkout() {
       if (!response.ok || !result.analysis) throw new Error(result.error || "Não foi possível analisar o comprovativo.");
       setAnalysis(result.analysis);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Ocorreu um erro durante a análise.");
+      setError(cause instanceof Error ? cause.message : "Ocorreu um erro durante a verificação.");
     } finally {
       setAnalyzing(false);
     }
@@ -91,7 +91,7 @@ function Checkout() {
         <header className="checkout-heading">
           <span className="checkout-kicker">SUBWAY SURF</span>
           <h1>{step === 1 ? "Finalize a sua verificação" : "Quase a terminar"}</h1>
-          <p>{step === 1 ? "Preencha os seus dados para continuar." : "Agora, efetue o pagamento e envie o comprovativo para análise."}</p>
+          <p>{step === 1 ? "Preencha os seus dados para continuar." : "Agora, efetue o pagamento e envie o comprovativo."}</p>
         </header>
         <section className="checkout-card" aria-labelledby="checkout-product">
           <div className="checkout-product-row">
@@ -114,8 +114,8 @@ function Checkout() {
                 {analysis.transactionId && <p><strong>N.º operação:</strong> {analysis.transactionId}</p>}
                 {analysis.issues.length > 0 && <ul>{analysis.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>}
               </div>
-              <p className="checkout-private"><LockKeyhole size={14} /> Esta é uma análise documental por IA, não uma confirmação bancária.</p>
-              <button className="checkout-button" type="button" onClick={() => { setAnalysis(null); setFile(null); setError(null); }}>ANALISAR OUTRO COMPROVATIVO</button>
+              <p className="checkout-private"><LockKeyhole size={14} /> A verificação do documento não representa uma confirmação bancária do pagamento.</p>
+              <button className="checkout-button" type="button" onClick={() => { setAnalysis(null); setFile(null); setError(null); }}>ENVIAR OUTRO COMPROVATIVO</button>
             </div>
           ) : step === 1 ? (
             <form onSubmit={continueToReceipt} autoComplete="off">
@@ -166,7 +166,7 @@ function Checkout() {
               </section>
               <section className="checkout-upload-panel" aria-labelledby="upload-title">
                 <h3 id="upload-title">2. Envie o comprovativo</h3>
-                <p>A IA vai ler os dados visíveis e comparar o valor, a entidade e a referência.</p>
+                <p>O comprovativo será verificado com os dados de pagamento indicados acima.</p>
                 <label className="checkout-upload" htmlFor="receipt">
                   <Upload size={28} />
                   <strong>{file ? file.name : "Selecionar comprovativo"}</strong>
@@ -180,8 +180,8 @@ function Checkout() {
                 }} />
               </section>
               {error && <p className="checkout-error" role="alert">{error}</p>}
-              {analyzing && <p className="checkout-ai-loading" role="status"><LoaderCircle size={18} /> A IA está a analisar o comprovativo. Aguarde...</p>}
-              <button className="checkout-button" type="submit" disabled={analyzing || !file} style={{ marginTop: "18px" }}>{analyzing ? "A ANALISAR..." : "ANALISAR COM IA"}</button>
+              {analyzing && <p className="checkout-ai-loading" role="status"><LoaderCircle size={18} /> A verificar o comprovativo. Aguarde...</p>}
+              <button className="checkout-button" type="submit" disabled={analyzing || !file} style={{ marginTop: "18px" }}>{analyzing ? "A VERIFICAR..." : "ENVIAR COMPROVATIVO"}</button>
               <p className="checkout-private"><LockKeyhole size={14} /> A imagem é enviada de forma segura para análise e não é guardada por esta aplicação.</p>
             </form>
           )}
