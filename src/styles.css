@@ -162,7 +162,7 @@
 .checkout-test-banner { background: var(--checkout-gold); color: var(--checkout-bg); font-size: 11px; font-weight: 900; text-align: center; padding: 11px 12px; letter-spacing: 1px; }
 .checkout-wrap { max-width: 520px; margin: auto; padding: 24px 18px; }
 .checkout-back { display: inline-flex; align-items: center; gap: 8px; color: var(--checkout-muted); font-size: 13px; text-decoration: none; }
-.checkout-heading { text-align: center; margin: 28px 0; }
+.checkout-heading { text-align: center; margin: 24px 0; }
 .checkout-kicker { font-family: SubwayDisplay, sans-serif; color: var(--checkout-gold); font-size: 24px; letter-spacing: 2px; }
 .checkout-heading h1 { font-family: SubwayDisplay, sans-serif; font-size: clamp(30px, 8vw, 40px); margin: 8px 0; }
 .checkout-heading p, .checkout-helper { color: var(--checkout-muted); font-size: 14px; line-height: 1.6; }
@@ -179,7 +179,12 @@
 .checkout-total strong { color: var(--checkout-gold); font-family: SubwayDisplay, sans-serif; font-size: 30px; white-space: nowrap; }
 .checkout-disclaimer { display: flex; align-items: flex-start; gap: 10px; color: var(--checkout-muted); font-size: 12px; line-height: 1.5; margin: 16px 0 0; }
 .checkout-disclaimer svg { flex-shrink: 0; color: var(--checkout-gold); }
-.checkout-upload { display: flex; flex-direction: column; align-items: center; gap: 12px; border: 2px dashed var(--checkout-edge); border-radius: 14px; padding: 26px 14px; text-align: center; cursor: pointer; margin: 18px 0 10px; }
+.checkout-fields { display: grid; gap: 16px; margin-top: 22px; }
+.checkout-fields label { display: grid; gap: 8px; font-size: 13px; font-weight: 700; }
+.checkout-fields input { width: 100%; min-width: 0; background: var(--checkout-bg); color: var(--checkout-ink); border: 1px solid var(--checkout-edge); border-radius: 10px; padding: 14px; font: 400 16px Arial, sans-serif; }
+.checkout-fields input::placeholder { color: var(--checkout-muted); opacity: .75; }
+.checkout-section-title { font-size: 14px; font-weight: 700; margin-top: 24px; }
+.checkout-upload { display: flex; flex-direction: column; align-items: center; gap: 10px; border: 2px dashed var(--checkout-edge); border-radius: 14px; padding: 22px 14px; text-align: center; cursor: pointer; margin: 12px 0 10px; }
 .checkout-upload svg { color: var(--checkout-gold); }
 .checkout-upload strong { overflow-wrap: anywhere; font-size: 14px; }
 .checkout-upload span { color: var(--checkout-muted); font-size: 12px; }

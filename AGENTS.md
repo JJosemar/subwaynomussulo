@@ -31,4 +31,4 @@ use the editor.
 
 ## Imported static application
 - Keep the uploaded HTML, CSS, JavaScript, fonts, and images byte-for-byte intact in public; the TanStack index loads the original document at / because the compiled application owns its document and routing.
-- Implement internal checkout pages as TanStack routes and keep receipt uploads in private Lovable Cloud Storage with insert-only visitor access, so imported documents remain intact and submitted files are never publicly readable.
+- Implement internal checkout pages as TanStack routes; the test checkout keeps customer fields and selected receipts in page memory only, without sending them to Cloud or browser storage, to respect the owner's no-storage requirement.
