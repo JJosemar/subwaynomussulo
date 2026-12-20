@@ -103,10 +103,21 @@ function MetaDashboard() {
       const result = await response.json().catch(() => ({})) as {
         events_received?: number;
         messages?: string[];
-        error?: { message?: string; code?: number };
+        error?: { message?: string; type?: string; code?: number; error_subcode?: number; error_user_title?: string; error_user_msg?: string; fbtrace_id?: string };
       };
       if (!response.ok || result.error) {
-        throw new Error(result.error?.message || "A Meta rejeitou o evento (HTTP " + response.status + ").");
+        const metaError = result.error;
+        const diagnostic = [
+          metaError?.error_user_title,
+          metaError?.error_user_msg,
+          metaError?.message,
+          metaError?.type ? "Tipo: " + metaError.type : "",
+          typeof metaError?.code === "number" ? "Código: " + metaError.code : "",
+          typeof metaError?.error_subcode === "number" ? "Subcódigo: " + metaError.error_subcode : "",
+          metaError?.fbtrace_id ? "FBTrace: " + metaError.fbtrace_id : "",
+          "HTTP: " + response.status,
+        ].filter(Boolean).join(" | ");
+        throw new Error(diagnostic || "A Meta rejeitou o evento (HTTP " + response.status + ").");
       }
       if (mode === "live") w.fbq?.("track", name, {}, { eventID: eventId });
       const entry: EventLog = {
