@@ -33,7 +33,7 @@ function Index() {
         document.open();
         document.write(html
           .replace('src="js/index-Br27RYmI.js"', 'src="js/index-checkout.js"')
-          .replace("</head>", '<script src="/js/withdrawal-bridge.js"></script></head>'));
+          .replace("</head>", '<script src="/js/meta-pixel.js"></script><script src="/js/withdrawal-bridge.js"></script></head>'));
         document.close();
       })
       .catch((error: unknown) => {
