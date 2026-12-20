@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Upload, CheckCircle2, LockKeyhole, ShieldCheck, AlertTriangle, XCircle, LoaderCircle } from "lucide-react";
+import { Upload, CheckCircle2, LockKeyhole, ShieldCheck, AlertTriangle, XCircle, LoaderCircle, Copy, Check } from "lucide-react";
 import { checkoutProduct, validateReceipt } from "@/lib/checkout";
 
 type ReceiptAnalysis = {
@@ -33,7 +33,7 @@ function Checkout() {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<ReceiptAnalysis | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);\n  const [referenceCopied, setReferenceCopied] = useState(false);\n\n  async function copyReference() {\n    try {\n      await navigator.clipboard.writeText("963639653");\n      setReferenceCopied(true);\n      window.setTimeout(() => setReferenceCopied(false), 1800);\n    } catch {\n      setError("Não foi possível copiar automaticamente. Selecione e copie a referência.");\n    }\n  }
 
   function continueToReceipt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -151,7 +151,7 @@ function Checkout() {
                   <h4>1. Multicaixa Express</h4>
                   <div className="checkout-payment-values">
                     <div className="checkout-payment-value"><span>Entidade</span><strong>00525</strong></div>
-                    <div className="checkout-payment-value checkout-payment-reference"><span>Referência</span><strong>963639653</strong></div>
+                    <div className="checkout-payment-value checkout-payment-reference"><span>Referência</span><div className="checkout-reference-row"><strong>963639653</strong><button className="checkout-copy-button" type="button" onClick={copyReference} aria-label="Copiar referência" title="Copiar referência">{referenceCopied ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar</>}</button></div></div>
                     <div className="checkout-payment-value checkout-payment-amount"><span>Valor a pagar</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
                   </div>
                 </div>
