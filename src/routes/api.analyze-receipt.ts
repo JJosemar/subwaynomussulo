@@ -27,7 +27,13 @@ function digits(value: string | null) {
   return (value ?? "").replace(/\D/g, "");
 }
 
-async function sendMetaPurchase(request: Request, receiptBase64: string) {
+type MetaAttribution = Record<string, unknown>;
+
+function safeAttributionValue(value: unknown) {
+  return typeof value === "string" ? value.trim().slice(0, 500) : "";
+}
+
+async function sendMetaPurchase(request: Request, receiptBase64: string, attribution: MetaAttribution = {}) {
   const pixelId = process.env.META_PIXEL_ID;
   const accessToken = process.env.META_ACCESS_TOKEN;
   if (!pixelId || !accessToken) {
@@ -41,16 +47,41 @@ async function sendMetaPurchase(request: Request, receiptBase64: string) {
   const clientIp = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || undefined;
   const userAgent = request.headers.get("user-agent") || undefined;
   const referer = request.headers.get("referer") || requestUrl.origin;
+  const suppliedEventUrl = safeAttributionValue(attribution.event_source_url);
+  let eventSourceUrl = referer;
+  if (suppliedEventUrl) {
+    try {
+      const candidate = new URL(suppliedEventUrl);
+      if (candidate.origin === requestUrl.origin) eventSourceUrl = candidate.toString();
+    } catch {
+      // Ignore malformed client-provided event URLs.
+    }
+  }
+
+  const utmFields = [
+    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+    "utm_id", "utm_campaign_id", "utm_adset", "utm_adset_id", "utm_ad",
+    "utm_ad_id", "fbclid", "gclid", "ttclid", "msclkid",
+  ] as const;
+  const attributionData = Object.fromEntries(
+    utmFields
+      .map((key) => [key, safeAttributionValue(attribution[key])] as const)
+      .filter(([, value]) => value.length > 0),
+  );
+  const fbp = safeAttributionValue(attribution.fbp);
+  const fbc = safeAttributionValue(attribution.fbc);
 
   const event: Record<string, unknown> = {
     event_name: "Purchase",
     event_time: Math.floor(Date.now() / 1000),
     event_id: eventId,
     action_source: "website",
-    event_source_url: referer,
+    event_source_url: eventSourceUrl,
     user_data: {
       ...(clientIp ? { client_ip_address: clientIp } : {}),
       ...(userAgent ? { client_user_agent: userAgent } : {}),
+      ...(fbp ? { fbp } : {}),
+      ...(fbc ? { fbc } : {}),
     },
     custom_data: {
       currency: "AOA",
@@ -61,6 +92,7 @@ async function sendMetaPurchase(request: Request, receiptBase64: string) {
       payment_method: "multicaixa_express",
       payment_entity: "00525",
       payment_reference: "963639653",
+      ...attributionData,
     },
   };
 
@@ -105,7 +137,7 @@ export const Route = createFileRoute("/api/analyze-receipt")({
           return json({ error: "O ficheiro excede o limite permitido de 5 MB." }, 413);
         }
 
-        let body: { mimeType?: string; base64?: string };
+        let body: { mimeType?: string; base64?: string; attribution?: MetaAttribution };
         try {
           body = await request.json();
         } catch {
@@ -189,7 +221,7 @@ Responde SOMENTE com JSON válido neste formato:
             && digits(result.amount) === "4500";
 
           const metaEvent = approvedByDocument
-            ? await sendMetaPurchase(request, base64)
+            ? await sendMetaPurchase(request, base64, body.attribution ?? {})
             : { status: "not_sent" as const };
 
           return json({ analysis: result, metaEvent });
