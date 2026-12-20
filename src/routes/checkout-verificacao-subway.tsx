@@ -150,7 +150,7 @@ function Checkout() {
           <div className="checkout-total"><span>Total</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
         </section>
         <section className="checkout-card" aria-labelledby={step === 1 ? "customer-title" : "receipt-title"}>
-          {analysis ? (
+          {analysis?.status === "consistent" ? (
             <div className="checkout-success" role="status">
               {analysis.status === "consistent" ? <ShieldCheck size={48} /> : analysis.status === "inconsistent" ? <XCircle size={48} /> : <AlertTriangle size={48} />}
               <h2>{analysis.status === "consistent" ? "Comprovativo consistente" : analysis.status === "inconsistent" ? "Dados incompatíveis" : "Verificação necessária"}</h2>
@@ -189,6 +189,25 @@ function Checkout() {
                 <h2 id="receipt-title">Etapa 2 — Comprovativo</h2>
                 <p>Siga os dados abaixo para realizar o pagamento e, no final, anexe o comprovativo.</p>
               </div>
+              {analysis && (
+                <div className="checkout-rejection" role="alert">
+                  <div className="checkout-rejection-heading">
+                    {analysis.status === "inconsistent" ? <XCircle size={22} /> : <AlertTriangle size={22} />}
+                    <h3>{analysis.status === "inconsistent" ? "Verificação necessária" : "Comprovativo em análise"}</h3>
+                  </div>
+                  <p>{analysis.summary}</p>
+                  <div className="checkout-ai-details">
+                    <p><strong>Valor identificado:</strong> {analysis.amount || "Não identificado"}</p>
+                    <p><strong>Entidade:</strong> {analysis.entity || "Não identificada"}</p>
+                    <p><strong>Referência:</strong> {analysis.reference || "Não identificada"}</p>
+                    {analysis.transactionDate && <p><strong>Data:</strong> {analysis.transactionDate}</p>}
+                    {analysis.transactionId && <p><strong>N.º operação:</strong> {analysis.transactionId}</p>}
+                    {analysis.issues.length > 0 && <ul>{analysis.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>}
+                  </div>
+                  <p className="checkout-private"><LockKeyhole size={14} /> A verificação do documento não representa uma confirmação bancária do pagamento.</p>
+                  <p className="checkout-rejection-hint">Confirme os dados de pagamento abaixo e envie um novo comprovativo.</p>
+                </div>
+              )}
               <section className="checkout-payment-instructions" aria-labelledby="payment-how-title">
                 <div className="checkout-payment-heading">
                   <div>
