@@ -254,6 +254,7 @@
   width: 100%;
 }
 .subway-checkout .checkout-payment-reference .checkout-reference-row .checkout-payment-number {
+  color: var(--checkout-gold) !important;
   display: inline-block !important;
   flex: 0 1 auto;
   width: auto !important;
