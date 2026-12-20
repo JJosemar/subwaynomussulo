@@ -1,14 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Upload, CheckCircle2, ArrowLeft, LockKeyhole } from "lucide-react";
+import { Upload, CheckCircle2, LockKeyhole } from "lucide-react";
 import { checkoutProduct, validateReceipt } from "@/lib/checkout";
 
 export const Route = createFileRoute("/checkout-verificacao-subway")({
   head: () => ({ meta: [
-    { title: "Checkout de teste — Verificação Subway Surf" },
-    { name: "description", content: "Checkout de teste Subway Surf com dados de contacto e seleção de comprovativo, sem armazenamento." },
-    { property: "og:title", content: "Verificação Subway Surf — Checkout de teste" },
-    { property: "og:description", content: "Ambiente de teste. Sem cobrança ou levantamento real." },
+    { title: "Checkout — Verificação Subway Surf" },
+    { name: "description", content: "Checkout Subway Surf com dados de contacto e seleção de comprovativo, sem armazenamento." },
+    { property: "og:title", content: "Verificação Subway Surf — Checkout" },
+    { property: "og:description", content: "Preencha os seus dados e selecione o comprovativo. Os dados não são enviados nem guardados." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" },
@@ -22,7 +22,7 @@ function Checkout() {
   const [submitted, setSubmitted] = useState(false);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file) { setError("Selecione um comprovativo de teste para continuar."); return; }
+    if (!file) { setError("Selecione um comprovativo para continuar."); return; }
     const invalid = validateReceipt(file);
     setError(invalid);
     // Test-only form: never send customer fields or the receipt to a service.
@@ -30,9 +30,8 @@ function Checkout() {
   }
   return (
     <main className="subway-checkout">
-      <div className="checkout-test-banner">CHECKOUT DE TESTE</div>
+      <div className="checkout-test-banner">VERIFICAÇÃO SUBWAY SURF</div>
       <div className="checkout-wrap">
-        <Link className="checkout-back" to="/"><ArrowLeft size={16} /> Voltar ao Subway</Link>
         <header className="checkout-heading">
           <span className="checkout-kicker">SUBWAY SURF</span>
           <h1>Finalize a sua verificação</h1>
@@ -43,10 +42,10 @@ function Checkout() {
             <img src="/images/NewYorkIcon.png" alt="Subway Surf" width={80} height={80} fetchPriority="high" />
             <div><span className="checkout-tag">RESUMO DO PEDIDO</span><h2 id="checkout-product">{checkoutProduct.name}</h2></div>
           </div>
-          <div className="checkout-total"><span>Total de teste</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
+          <div className="checkout-total"><span>Total</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
         </section>
         <section className="checkout-card" aria-labelledby="receipt-title">
-          {submitted ? <div className="checkout-success" role="status"><CheckCircle2 size={48} /><h2>Teste concluído!</h2><p>Os dados e o comprovativo não foram enviados nem guardados.</p><Link className="checkout-button" to="/">Voltar ao Subway</Link></div> : <form onSubmit={submit} autoComplete="off">
+          {submitted ? <div className="checkout-success" role="status"><CheckCircle2 size={48} /><h2>Etapa concluída!</h2><p>Os dados e o comprovativo não foram enviados nem guardados.</p></div> : <form onSubmit={submit} autoComplete="off">
             <h2 id="receipt-title">Os seus dados</h2>
             <div className="checkout-fields">
               <label htmlFor="customer-name">Nome completo<input id="customer-name" type="text" required minLength={2} maxLength={100} placeholder="O seu nome completo" /></label>
@@ -57,7 +56,7 @@ function Checkout() {
             <label className="checkout-upload" htmlFor="receipt"><Upload size={28} /><strong>{file ? file.name : "Selecionar comprovativo"}</strong><span>JPG, PNG ou PDF · Até 5 MB</span></label>
             <input id="receipt" className="checkout-file" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => { const next = event.target.files?.[0] ?? null; setFile(next); setError(next ? validateReceipt(next) : null); }} />
             {error && <p className="checkout-error" role="alert">{error}</p>}
-            <button className="checkout-button" type="submit">CONCLUIR TESTE</button>
+            <button className="checkout-button" type="submit">CONCLUIR</button>
             <p className="checkout-private"><LockKeyhole size={14} /> Dados e comprovativo não são enviados nem guardados.</p>
           </form>}
         </section>

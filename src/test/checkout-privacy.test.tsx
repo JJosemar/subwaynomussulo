@@ -19,8 +19,8 @@ describe("Privacidade do checkout de teste", () => {
       fireEvent.change(screen.getByLabelText("Email"), { target: { value: "teste@example.com" } });
       fireEvent.change(screen.getByLabelText("Número de telefone"), { target: { value: "+244900000000" } });
       fireEvent.change(screen.getByLabelText(/Selecionar comprovativo/), { target: { files: [new File(["exemplo"], "teste.pdf", { type: "application/pdf" })] } });
-      fireEvent.submit(screen.getByRole("button", { name: "CONCLUIR TESTE" }).closest("form")!);
-      expect(screen.getByRole("status").textContent).toContain("Teste concluído!");
+      fireEvent.submit(screen.getByRole("button", { name: "CONCLUIR", exact: true }).closest("form")!);
+      expect(screen.getByRole("status").textContent).toContain("Etapa concluída!");
       expect(request).not.toHaveBeenCalled();
       expect(storage).not.toHaveBeenCalled();
     } finally {
