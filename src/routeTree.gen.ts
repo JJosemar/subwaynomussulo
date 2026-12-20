@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckoutVerificacaoSubwayRouteImport } from './routes/checkout-verificacao-subway'
+import { Route as ApiAnalyzeReceiptRouteImport } from './routes/api.analyze-receipt'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,31 +24,40 @@ const CheckoutVerificacaoSubwayRoute =
     path: '/checkout-verificacao-subway',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAnalyzeReceiptRoute = ApiAnalyzeReceiptRouteImport.update({
+  id: '/api/analyze-receipt',
+  path: '/api/analyze-receipt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
+  '/api/analyze-receipt': typeof ApiAnalyzeReceiptRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
+  '/api/analyze-receipt': typeof ApiAnalyzeReceiptRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
+  '/api/analyze-receipt': typeof ApiAnalyzeReceiptRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/checkout-verificacao-subway'
+  fullPaths: '/' | '/checkout-verificacao-subway' | '/api/analyze-receipt'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/checkout-verificacao-subway'
-  id: '__root__' | '/' | '/checkout-verificacao-subway'
+  to: '/' | '/checkout-verificacao-subway' | '/api/analyze-receipt'
+  id: '__root__' | '/' | '/checkout-verificacao-subway' | '/api/analyze-receipt'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckoutVerificacaoSubwayRoute: typeof CheckoutVerificacaoSubwayRoute
+  ApiAnalyzeReceiptRoute: typeof ApiAnalyzeReceiptRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -66,12 +76,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutVerificacaoSubwayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/analyze-receipt': {
+      id: '/api/analyze-receipt'
+      path: '/api/analyze-receipt'
+      fullPath: '/api/analyze-receipt'
+      preLoaderRoute: typeof ApiAnalyzeReceiptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckoutVerificacaoSubwayRoute: CheckoutVerificacaoSubwayRoute,
+  ApiAnalyzeReceiptRoute: ApiAnalyzeReceiptRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
