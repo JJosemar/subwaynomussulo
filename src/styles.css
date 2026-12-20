@@ -10,14 +10,18 @@
 .subway-checkout .checkout-payment-method { padding: 14px; border: 1px solid var(--checkout-edge); border-radius: 12px; background: var(--checkout-card); margin-bottom: 18px; }
 .subway-checkout .checkout-payment-method h4,
 .subway-checkout .checkout-payment-steps-title { color: var(--checkout-ink); font-size: 14px; margin: 0 0 12px; }
-.subway-checkout .checkout-payment-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.subway-checkout .checkout-payment-values { display: grid; grid-template-columns: 1fr; gap: 9px; }
 .subway-checkout .checkout-payment-value { min-width: 0; padding: 12px; border-radius: 9px; background: var(--checkout-bg); border: 1px solid var(--checkout-edge); }
 .subway-checkout .checkout-payment-value span { display: block; color: var(--checkout-muted); font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 6px; }
 .subway-checkout .checkout-payment-value strong { display: block; color: var(--checkout-ink); font-family: SubwayDisplay, sans-serif; font-size: clamp(19px, 5vw, 24px); letter-spacing: .03em; overflow-wrap: anywhere; }
 .subway-checkout .checkout-payment-reference { border-color: var(--checkout-gold); }
+.subway-checkout .checkout-reference-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.subway-checkout .checkout-reference-row strong { min-width: 0; }
+.subway-checkout .checkout-copy-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; border: 1px solid var(--checkout-gold); border-radius: 8px; padding: 8px 11px; background: var(--checkout-bg); color: var(--checkout-gold); font-size: 12px; font-weight: 800; cursor: pointer; }
+.subway-checkout .checkout-copy-button:hover { background: var(--checkout-gold); color: var(--checkout-bg); }
 .subway-checkout .checkout-payment-reference strong,
 .subway-checkout .checkout-payment-amount strong { color: var(--checkout-gold); }
-.subway-checkout .checkout-payment-amount { grid-column: 1 / -1; }
+.subway-checkout .checkout-payment-amount { grid-column: auto; }
 .subway-checkout .checkout-payment-steps { display: grid; gap: 10px; margin: 0; padding-left: 22px; color: var(--checkout-muted); font-size: 13px; line-height: 1.55; }
 .subway-checkout .checkout-payment-steps li { padding-left: 3px; }
 .subway-checkout .checkout-payment-steps strong { color: var(--checkout-ink); }
@@ -26,8 +30,6 @@
 @media (max-width: 380px) {
   .subway-checkout .checkout-payment-instructions,
   .subway-checkout .checkout-upload-panel { padding: 14px; }
-  .subway-checkout .checkout-payment-values { grid-template-columns: 1fr; }
-  .subway-checkout .checkout-payment-amount { grid-column: auto; }
 }
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
