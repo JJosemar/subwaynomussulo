@@ -230,3 +230,13 @@
 .checkout-success > svg { color: var(--checkout-gold); margin: 0 auto 15px; }
 .checkout-success p { color: var(--checkout-muted); font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
 .checkout-footer { color: var(--checkout-muted); text-align: center; font-size: 11px; padding: 12px 0; }
+
+
+/* Resultado da análise documental por IA — mantém o tema original Subway. */
+.checkout-ai-details { text-align: left; background: var(--checkout-bg); border: 1px solid var(--checkout-edge); border-radius: 12px; padding: 14px; margin: 18px 0; overflow-wrap: anywhere; }
+.checkout-ai-details p { margin: 7px 0; font-size: 13px; }
+.checkout-ai-details strong { color: var(--checkout-gold); }
+.checkout-ai-details ul { color: var(--checkout-muted); font-size: 12px; line-height: 1.6; padding-left: 20px; margin: 12px 0 0; }
+.checkout-ai-loading { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--checkout-gold); font-size: 13px; margin: 18px 0; }
+.checkout-ai-loading svg { animation: checkout-ai-spin 1s linear infinite; }
+@keyframes checkout-ai-spin { to { transform: rotate(360deg); } }
