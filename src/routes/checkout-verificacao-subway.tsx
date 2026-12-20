@@ -48,7 +48,7 @@ function Checkout() {
         <header className="checkout-heading">
           <span className="checkout-kicker">SUBWAY SURF</span>
           <h1>{step === 1 ? "Finalize a sua verificação" : "Quase a terminar"}</h1>
-          <p>{step === 1 ? "Preencha os seus dados para continuar." : "Agora, selecione o comprovativo para concluir."}</p>
+          <p>{step === 1 ? "Preencha os seus dados para continuar." : "Agora, efetue o pagamento e selecione o comprovativo."}</p>
         </header>
         <section className="checkout-card" aria-labelledby="checkout-product">
           <div className="checkout-product-row">
@@ -84,7 +84,22 @@ function Checkout() {
           ) : (
             <form onSubmit={submitReceipt} autoComplete="off">
               <h2 id="receipt-title">Etapa 2 — Comprovativo</h2>
-              <p>Selecione o comprovativo para concluir esta etapa.</p>
+              <section className="checkout-payment-instructions" aria-labelledby="payment-how-title">
+                <h3 id="payment-how-title">COMO PAGAR?</h3>
+                <h4>1. Multicaixa Express</h4>
+                <div className="checkout-payment-reference">
+                  <p><strong>Entidade:</strong> 00525</p>
+                  <p><strong>Referência:</strong> 963639653</p>
+                </div>
+                <ol>
+                  <li>Abra o <a href="https://multicaixa.ao/pt/oferta/canais/utilizadores/multicaixa-express/" target="_blank" rel="noopener noreferrer">Multicaixa Express</a> ou a aplicação do seu banco e entre com o seu PIN.</li>
+                  <li>Toque em <strong>Pagamentos</strong>.</li>
+                  <li>Escolha <strong>Pagamentos por Referência</strong>.</li>
+                  <li>Introduza a <strong>Entidade</strong>, a <strong>Referência</strong> e o <strong>Valor</strong>.</li>
+                  <li>Guarde o comprovativo e envie-o abaixo.</li>
+                </ol>
+              </section>
+              <p>Depois de efetuar o pagamento, anexe o comprovativo para concluir esta etapa.</p>
               <label className="checkout-upload" htmlFor="receipt">
                 <Upload size={28} />
                 <strong>{file ? file.name : "Selecionar comprovativo"}</strong>
