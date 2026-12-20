@@ -83,40 +83,37 @@ function Checkout() {
             </form>
           ) : (
             <form onSubmit={submitReceipt} autoComplete="off">
-              <div style={{ marginBottom: "22px" }}>
-                <h2 id="receipt-title" style={{ marginBottom: "6px" }}>Etapa 2 — Comprovativo</h2>
-                <p style={{ margin: 0, color: "#64748b" }}>Siga os dados abaixo para realizar o pagamento e, no final, anexe o comprovativo.</p>
+              <div className="checkout-payment-intro">
+                <h2 id="receipt-title">Etapa 2 — Comprovativo</h2>
+                <p>Siga os dados abaixo para realizar o pagamento e, no final, anexe o comprovativo.</p>
               </div>
 
-              <section className="checkout-payment-instructions" aria-labelledby="payment-how-title" style={{ padding: "20px", border: "1px solid #e2e8f0", borderRadius: "16px", background: "#f8fafc", marginBottom: "20px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px" }}>
-                  <span style={{ display: "grid", placeItems: "center", width: "40px", height: "40px", borderRadius: "12px", background: "#e0e7ff", color: "#3730a3", fontSize: "20px" }}>₳</span>
+              <section className="checkout-payment-instructions" aria-labelledby="payment-how-title">
+                <div className="checkout-payment-heading">
                   <div>
-                    <h3 id="payment-how-title" style={{ margin: 0, fontSize: "17px" }}>Como pagar?</h3>
-                    <p style={{ margin: "3px 0 0", color: "#64748b", fontSize: "13px" }}>Pagamento por referência</p>
+                    <h3 id="payment-how-title">Como pagar?</h3>
+                    <p>Pagamento por referência</p>
                   </div>
                 </div>
-
-                <div style={{ padding: "14px", borderRadius: "12px", background: "#fff", border: "1px solid #e2e8f0", marginBottom: "18px" }}>
-                  <h4 style={{ margin: "0 0 14px", fontSize: "15px" }}>1. Multicaixa Express</h4>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(125px, 1fr))", gap: "10px" }}>
-                    <div style={{ padding: "12px", borderRadius: "10px", background: "#f1f5f9" }}>
-                      <span style={{ display: "block", color: "#64748b", fontSize: "11px", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: "5px" }}>Entidade</span>
-                      <strong style={{ display: "block", fontSize: "22px", letterSpacing: ".04em", color: "#0f172a" }}>00525</strong>
+                <div className="checkout-payment-method">
+                  <h4>1. Multicaixa Express</h4>
+                  <div className="checkout-payment-values">
+                    <div className="checkout-payment-value">
+                      <span>Entidade</span>
+                      <strong>00525</strong>
                     </div>
-                    <div style={{ padding: "12px", borderRadius: "10px", background: "#eef2ff", border: "1px solid #c7d2fe" }}>
-                      <span style={{ display: "block", color: "#4338ca", fontSize: "11px", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: "5px" }}>Referência</span>
-                      <strong style={{ display: "block", fontSize: "22px", letterSpacing: ".04em", color: "#312e81", overflowWrap: "anywhere" }}>963639653</strong>
+                    <div className="checkout-payment-value checkout-payment-reference">
+                      <span>Referência</span>
+                      <strong>963639653</strong>
                     </div>
-                    <div style={{ padding: "12px", borderRadius: "10px", background: "#ecfdf5", border: "1px solid #a7f3d0" }}>
-                      <span style={{ display: "block", color: "#047857", fontSize: "11px", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: "5px" }}>Valor a pagar</span>
-                      <strong style={{ display: "block", fontSize: "20px", color: "#065f46" }}>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong>
+                    <div className="checkout-payment-value checkout-payment-amount">
+                      <span>Valor a pagar</span>
+                      <strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong>
                     </div>
                   </div>
                 </div>
-
-                <h4 style={{ margin: "0 0 12px", fontSize: "14px" }}>Passo a passo</h4>
-                <ol style={{ margin: 0, paddingLeft: "22px", display: "grid", gap: "10px", color: "#334155", lineHeight: 1.5 }}>
+                <h4 className="checkout-payment-steps-title">Passo a passo</h4>
+                <ol className="checkout-payment-steps">
                   <li>Abra o Multicaixa Express ou a aplicação do seu banco e entre com o seu PIN.</li>
                   <li>Toque em <strong>Pagamentos</strong>.</li>
                   <li>Escolha <strong>Pagamentos por Referência</strong>.</li>
@@ -125,10 +122,10 @@ function Checkout() {
                 </ol>
               </section>
 
-              <section aria-labelledby="upload-title" style={{ padding: "20px", border: "1px solid #dbeafe", borderRadius: "16px", background: "#eff6ff", marginBottom: "18px" }}>
-                <h3 id="upload-title" style={{ margin: "0 0 6px", fontSize: "16px", color: "#1e3a8a" }}>2. Envie o comprovativo</h3>
-                <p style={{ margin: "0 0 14px", color: "#475569", fontSize: "14px", lineHeight: 1.5 }}>Depois de efetuar o pagamento, selecione o comprovativo para concluir esta etapa.</p>
-                <label className="checkout-upload" htmlFor="receipt" style={{ background: "#fff", border: "2px dashed #93c5fd", borderRadius: "12px", padding: "22px 14px", cursor: "pointer" }}>
+              <section className="checkout-upload-panel" aria-labelledby="upload-title">
+                <h3 id="upload-title">2. Envie o comprovativo</h3>
+                <p>Depois de efetuar o pagamento, selecione o comprovativo para concluir esta etapa.</p>
+                <label className="checkout-upload" htmlFor="receipt">
                   <Upload size={28} />
                   <strong>{file ? file.name : "Selecionar comprovativo"}</strong>
                   <span>Imagem JPG ou PNG, ou PDF · Até 5 MB</span>
