@@ -1,14 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Upload, CheckCircle2, LockKeyhole } from "lucide-react";
+import { Upload, CheckCircle2, LockKeyhole, ShieldCheck, AlertTriangle, XCircle, LoaderCircle } from "lucide-react";
 import { checkoutProduct, validateReceipt } from "@/lib/checkout";
+
+type ReceiptAnalysis = {
+  status: "consistent" | "review" | "inconsistent";
+  amount: string | null;
+  entity: string | null;
+  reference: string | null;
+  transactionDate: string | null;
+  transactionId: string | null;
+  issues: string[];
+  summary: string;
+};
 
 export const Route = createFileRoute("/checkout-verificacao-subway")({
   head: () => ({ meta: [
     { title: "Checkout — Verificação Subway Surf" },
-    { name: "description", content: "Checkout Subway Surf com dados de contacto e seleção de comprovativo, sem armazenamento." },
+    { name: "description", content: "Checkout Subway Surf com análise automática do comprovativo por IA." },
     { property: "og:title", content: "Verificação Subway Surf — Checkout" },
-    { property: "og:description", content: "Preencha os seus dados e selecione o comprovativo. Os dados não são enviados nem guardados." },
+    { property: "og:description", content: "Envie o comprovativo para análise documental automática." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" },
@@ -21,7 +32,8 @@ function Checkout() {
   const [customer, setCustomer] = useState({ name: "", email: "", phone: "" });
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [analysis, setAnalysis] = useState<ReceiptAnalysis | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
 
   function continueToReceipt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,16 +41,47 @@ function Checkout() {
     setStep(2);
   }
 
-  function submitReceipt(event: FormEvent<HTMLFormElement>) {
+  async function submitReceipt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file) {
       setError("Selecione um comprovativo para continuar.");
       return;
     }
     const invalid = validateReceipt(file);
-    setError(invalid);
-    // Test-only form: never send customer fields or the receipt to a service.
-    if (!invalid) setSubmitted(true);
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
+
+    setError(null);
+    setAnalysis(null);
+    setAnalyzing(true);
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = typeof reader.result === "string" ? reader.result : "";
+          const encoded = result.split(",")[1];
+          if (!encoded) reject(new Error("Não foi possível ler a imagem."));
+          else resolve(encoded);
+        };
+        reader.onerror = () => reject(new Error("Não foi possível ler o ficheiro selecionado."));
+        reader.readAsDataURL(file);
+      });
+
+      const response = await fetch("/api/analyze-receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mimeType: file.type, base64 }),
+      });
+      const result = await response.json() as { analysis?: ReceiptAnalysis; error?: string };
+      if (!response.ok || !result.analysis) throw new Error(result.error || "Não foi possível analisar o comprovativo.");
+      setAnalysis(result.analysis);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Ocorreu um erro durante a análise.");
+    } finally {
+      setAnalyzing(false);
+    }
   }
 
   return (
@@ -48,7 +91,7 @@ function Checkout() {
         <header className="checkout-heading">
           <span className="checkout-kicker">SUBWAY SURF</span>
           <h1>{step === 1 ? "Finalize a sua verificação" : "Quase a terminar"}</h1>
-          <p>{step === 1 ? "Preencha os seus dados para continuar." : "Agora, efetue o pagamento e selecione o comprovativo."}</p>
+          <p>{step === 1 ? "Preencha os seus dados para continuar." : "Agora, efetue o pagamento e envie o comprovativo para análise."}</p>
         </header>
         <section className="checkout-card" aria-labelledby="checkout-product">
           <div className="checkout-product-row">
@@ -58,11 +101,21 @@ function Checkout() {
           <div className="checkout-total"><span>Total</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
         </section>
         <section className="checkout-card" aria-labelledby={step === 1 ? "customer-title" : "receipt-title"}>
-          {submitted ? (
+          {analysis ? (
             <div className="checkout-success" role="status">
-              <CheckCircle2 size={48} />
-              <h2>Etapa concluída!</h2>
-              <p>Os dados e o comprovativo não foram enviados nem guardados.</p>
+              {analysis.status === "consistent" ? <ShieldCheck size={48} /> : analysis.status === "inconsistent" ? <XCircle size={48} /> : <AlertTriangle size={48} />}
+              <h2>{analysis.status === "consistent" ? "Comprovativo consistente" : analysis.status === "inconsistent" ? "Dados incompatíveis" : "Verificação necessária"}</h2>
+              <p>{analysis.summary}</p>
+              <div className="checkout-ai-details">
+                <p><strong>Valor identificado:</strong> {analysis.amount || "Não identificado"}</p>
+                <p><strong>Entidade:</strong> {analysis.entity || "Não identificada"}</p>
+                <p><strong>Referência:</strong> {analysis.reference || "Não identificada"}</p>
+                {analysis.transactionDate && <p><strong>Data:</strong> {analysis.transactionDate}</p>}
+                {analysis.transactionId && <p><strong>N.º operação:</strong> {analysis.transactionId}</p>}
+                {analysis.issues.length > 0 && <ul>{analysis.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>}
+              </div>
+              <p className="checkout-private"><LockKeyhole size={14} /> Esta é uma análise documental por IA, não uma confirmação bancária.</p>
+              <button className="checkout-button" type="button" onClick={() => { setAnalysis(null); setFile(null); setError(null); }}>ANALISAR OUTRO COMPROVATIVO</button>
             </div>
           ) : step === 1 ? (
             <form onSubmit={continueToReceipt} autoComplete="off">
@@ -87,7 +140,6 @@ function Checkout() {
                 <h2 id="receipt-title">Etapa 2 — Comprovativo</h2>
                 <p>Siga os dados abaixo para realizar o pagamento e, no final, anexe o comprovativo.</p>
               </div>
-
               <section className="checkout-payment-instructions" aria-labelledby="payment-how-title">
                 <div className="checkout-payment-heading">
                   <div>
@@ -98,18 +150,9 @@ function Checkout() {
                 <div className="checkout-payment-method">
                   <h4>1. Multicaixa Express</h4>
                   <div className="checkout-payment-values">
-                    <div className="checkout-payment-value">
-                      <span>Entidade</span>
-                      <strong>00525</strong>
-                    </div>
-                    <div className="checkout-payment-value checkout-payment-reference">
-                      <span>Referência</span>
-                      <strong>963639653</strong>
-                    </div>
-                    <div className="checkout-payment-value checkout-payment-amount">
-                      <span>Valor a pagar</span>
-                      <strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong>
-                    </div>
+                    <div className="checkout-payment-value"><span>Entidade</span><strong>00525</strong></div>
+                    <div className="checkout-payment-value checkout-payment-reference"><span>Referência</span><strong>963639653</strong></div>
+                    <div className="checkout-payment-value checkout-payment-amount"><span>Valor a pagar</span><strong>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong></div>
                   </div>
                 </div>
                 <h4 className="checkout-payment-steps-title">Passo a passo</h4>
@@ -121,24 +164,25 @@ function Checkout() {
                   <li>Guarde o comprovativo para anexar no campo abaixo.</li>
                 </ol>
               </section>
-
               <section className="checkout-upload-panel" aria-labelledby="upload-title">
                 <h3 id="upload-title">2. Envie o comprovativo</h3>
-                <p>Depois de efetuar o pagamento, selecione o comprovativo para concluir esta etapa.</p>
+                <p>A IA vai ler os dados visíveis e comparar o valor, a entidade e a referência.</p>
                 <label className="checkout-upload" htmlFor="receipt">
                   <Upload size={28} />
                   <strong>{file ? file.name : "Selecionar comprovativo"}</strong>
-                  <span>Imagem JPG ou PNG, ou PDF · Até 5 MB</span>
+                  <span>Imagem JPG ou PNG · Até 5 MB</span>
                 </label>
-                <input id="receipt" className="checkout-file" type="file" accept="image/jpeg,image/png,application/pdf" onChange={(event) => {
+                <input id="receipt" className="checkout-file" type="file" accept="image/jpeg,image/png" disabled={analyzing} onChange={(event) => {
                   const next = event.target.files?.[0] ?? null;
                   setFile(next);
+                  setAnalysis(null);
                   setError(next ? validateReceipt(next) : null);
                 }} />
               </section>
               {error && <p className="checkout-error" role="alert">{error}</p>}
-              <button className="checkout-button" type="submit" style={{ marginTop: "18px" }}>CONCLUIR</button>
-              <p className="checkout-private"><LockKeyhole size={14} /> Dados e comprovativo não são enviados nem guardados.</p>
+              {analyzing && <p className="checkout-ai-loading" role="status"><LoaderCircle size={18} /> A IA está a analisar o comprovativo. Aguarde...</p>}
+              <button className="checkout-button" type="submit" disabled={analyzing || !file} style={{ marginTop: "18px" }}>{analyzing ? "A ANALISAR..." : "ANALISAR COM IA"}</button>
+              <p className="checkout-private"><LockKeyhole size={14} /> A imagem é enviada de forma segura para análise e não é guardada por esta aplicação.</p>
             </form>
           )}
         </section>
