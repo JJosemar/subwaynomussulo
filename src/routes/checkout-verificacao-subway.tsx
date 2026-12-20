@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Upload, CheckCircle2, LockKeyhole, ArrowLeft } from "lucide-react";
+import { Upload, CheckCircle2, LockKeyhole } from "lucide-react";
 import { checkoutProduct, validateReceipt } from "@/lib/checkout";
 
 export const Route = createFileRoute("/checkout-verificacao-subway")({
@@ -78,7 +78,7 @@ function Checkout() {
                   <input id="customer-phone" type="tel" required minLength={7} maxLength={20} pattern="[+0-9 ()\\-]{7,20}" title="Introduza um número de telefone com 7 a 20 caracteres." placeholder="+244 900 000 000" inputMode="tel" value={customer.phone} onChange={(event) => setCustomer((current) => ({ ...current, phone: event.target.value }))} />
                 </label>
               </div>
-              <button className="checkout-button" type="submit">CONTINUAR</button>
+              <button className="checkout-button" type="submit" style={{ marginTop: "18px" }}>CONTINUAR</button>
               <p className="checkout-private"><LockKeyhole size={14} /> Os seus dados não são enviados nem guardados.</p>
             </form>
           ) : (
@@ -92,7 +92,7 @@ function Checkout() {
                   <p><strong>Referência:</strong> 963639653</p>
                 </div>
                 <ol>
-                  <li>Abra o <a href="https://multicaixa.ao/pt/oferta/canais/utilizadores/multicaixa-express/" target="_blank" rel="noopener noreferrer">Multicaixa Express</a> ou a aplicação do seu banco e entre com o seu PIN.</li>
+                  <li>Abra o Multicaixa Express ou a aplicação do seu banco e entre com o seu PIN.</li>
                   <li>Toque em <strong>Pagamentos</strong>.</li>
                   <li>Escolha <strong>Pagamentos por Referência</strong>.</li>
                   <li>Introduza a <strong>Entidade</strong>, a <strong>Referência</strong> e o <strong>Valor</strong>.</li>
@@ -111,10 +111,7 @@ function Checkout() {
                 setError(next ? validateReceipt(next) : null);
               }} />
               {error && <p className="checkout-error" role="alert">{error}</p>}
-              <button className="checkout-button" type="submit">CONCLUIR</button>
-              <button className="checkout-button" type="button" onClick={() => { setError(null); setStep(1); }}>
-                <ArrowLeft size={16} /> VOLTAR
-              </button>
+              <button className="checkout-button" type="submit" style={{ marginTop: "18px" }}>CONCLUIR</button>
               <p className="checkout-private"><LockKeyhole size={14} /> Dados e comprovativo não são enviados nem guardados.</p>
             </form>
           )}
