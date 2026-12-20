@@ -31,7 +31,9 @@ function Index() {
       .then((html) => {
         if (cancelled) return;
         document.open();
-        document.write(html.replace("</head>", '<script src="/js/withdrawal-bridge.js"></script></head>'));
+        document.write(html
+          .replace('src="js/index-Br27RYmI.js"', 'src="js/index-vturb.js"')
+          .replace("</head>", '<script src="/js/withdrawal-bridge.js"></script></head>'));
         document.close();
       })
       .catch((error: unknown) => {
