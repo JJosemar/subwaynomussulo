@@ -7,7 +7,6 @@
     <link rel="preload" href="images/christmas-hero.webp" as="image" fetchpriority="high">
     <link rel="dns-prefetch" href="//pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev">
     <link rel="preconnect" href="https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev" crossorigin>
-    <link rel="prefetch" href="https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev/game.html" as="document">
     <meta name="author" content="Lovable">
 
     <!-- TODO: Update og:title to match your application name -->
@@ -68,18 +67,7 @@
 
   <body>
     <div id="root"></div>
-    <script>
-      // Warm the browser cache with the heavy game files while the user is on the landing page
-      (function () {
-        var v = "?v=110kz";
-        var first = ["js/vendor.js" + v, "js/main.js" + v, "js/inflate.min.js" + v, "assets/data/config.json" + v, "assets/data/chunks_game.json" + v, "assets/data/chunks_idle.json" + v, "assets/preload/christmas-splash.webp" + v, "assets/font/lilita-one.woff2", "assets/font/titan-one.woff2", "js/workers/worker.21cc18ec46e616e4eed8.js" + v];
-        var g = "assets/game/";
-        var second = ["environment.fbx","environment_tex_mip.png","props.fbx","props_tex_mip.png","trains.fbx","trains_tex_mip.png","jake_tex_mip.png","model_avatar_movement.fbx","model_avatar_start.fbx","model_avatar_catch.fbx","model_guard_movement.fbx","model_guard_catch.fbx","model_dog_movement.fbx","model_dog_catch.fbx","enemies_mip.png","effects_tex_mip.png","board_new_york.fbx","board_new_york_tex_mip.png","shadow_mip.png","halo_mip.png","ocean_mip.png","ui.png"].map(function (f) { return g + f; });
-        function warm(list) { list.forEach(function (u) { try { fetch("/" + u, { priority: "low" }).catch(function () {}); } catch (e) {} }); }
-        function go() { if (location.pathname.indexOf("game.html") !== -1) return; warm(first); setTimeout(function () { warm(second); }, 800); }
-        if (document.readyState === "complete") setTimeout(go, 300); else window.addEventListener("load", function () { setTimeout(go, 300); });
-      })();
-    </script>
+    
   
 
 </body></html>
