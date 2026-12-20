@@ -110,7 +110,7 @@ function Checkout() {
                     </div>
                     <div style={{ padding: "12px", borderRadius: "10px", background: "#ecfdf5", border: "1px solid #a7f3d0" }}>
                       <span style={{ display: "block", color: "#047857", fontSize: "11px", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: "5px" }}>Valor a pagar</span>
-                      <strong style={{ display: "block", fontSize: "20px", color: "#065f46" }}>{String(checkoutProduct.price).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".")} {checkoutProduct.currency}</strong>
+                      <strong style={{ display: "block", fontSize: "20px", color: "#065f46" }}>{String(checkoutProduct.price).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} {checkoutProduct.currency}</strong>
                     </div>
                   </div>
                 </div>
