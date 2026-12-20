@@ -11,9 +11,9 @@
 .subway-checkout .checkout-payment-method h4,
 .subway-checkout .checkout-payment-steps-title { color: var(--checkout-ink); font-size: 14px; margin: 0 0 12px; }
 .subway-checkout .checkout-payment-values { display: grid; grid-template-columns: 1fr; gap: 9px; }
-.subway-checkout .checkout-payment-value { min-width: 0; padding: 12px; border-radius: 9px; background: var(--checkout-bg); border: 1px solid var(--checkout-edge); }
-.subway-checkout .checkout-payment-value span { display: block; color: var(--checkout-muted); font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 6px; }
-.subway-checkout .checkout-payment-value strong { display: block; color: var(--checkout-ink); font-family: SubwayDisplay, sans-serif; font-size: clamp(19px, 5vw, 24px); letter-spacing: .03em; overflow-wrap: anywhere; }
+.subway-checkout .checkout-payment-value { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding: 12px; border-radius: 9px; background: var(--checkout-bg); border: 1px solid var(--checkout-edge); }
+.subway-checkout .checkout-payment-value .checkout-payment-label { display: block !important; width: 100%; color: var(--checkout-muted); font-size: 10px; font-weight: 800; line-height: 1.3; letter-spacing: .07em; text-transform: uppercase; margin: 0; }
+.subway-checkout .checkout-payment-value .checkout-payment-number { display: block !important; width: 100%; color: var(--checkout-ink); font-family: SubwayDisplay, sans-serif; font-size: clamp(19px, 5vw, 24px); line-height: 1.25; letter-spacing: .03em; overflow-wrap: anywhere; margin: 0; }
 .subway-checkout .checkout-payment-reference { border-color: var(--checkout-gold); }
 .subway-checkout .checkout-reference-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .subway-checkout .checkout-reference-row strong { min-width: 0; }
