@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported static application
+- Keep the uploaded HTML, CSS, JavaScript, fonts, and images byte-for-byte intact in public; the TanStack index loads the original document at / because the compiled application owns its document and routing.

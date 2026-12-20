@@ -1,0 +1,26 @@
+{
+  "source": "code-archive",
+  "capabilities": [
+    {
+      "capability": "exported static page and assets",
+      "source": "uploaded ZIP",
+      "outcome": "preserve every supplied file byte-for-byte; load original document at /",
+      "status": "verified",
+      "next_action": "none; all 11 supplied files match archive bytes and original HTML delivery verified; build OK; browser intentionally not opened"
+    },
+    {
+      "capability": "game runtime and referenced assets",
+      "source": "index.html and bundled JS",
+      "outcome": "not included in uploaded ZIP",
+      "status": "blocked",
+      "next_action": "requires complete export containing game.html, game scripts, and assets"
+    },
+    {
+      "capability": "external video, tracking, checkout",
+      "source": "original HTML and JS",
+      "outcome": "preserve original URLs and scripts without changing their behavior",
+      "status": "unverified",
+      "next_action": "browser verification omitted at user request"
+    }
+  ]
+}
