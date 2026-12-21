@@ -3,6 +3,19 @@ import { useState, type FormEvent } from "react";
 import { Upload, CheckCircle2, LockKeyhole, ShieldCheck, AlertTriangle, XCircle, LoaderCircle, Copy, Check } from "lucide-react";
 import { checkoutProduct, validateReceipt } from "@/lib/checkout";
 
+const IMG_CDN = "https://cdn.imgup.com.br/";
+const PAYMENT_LOGOS = {
+  reference: { name: "Referência bancária", src: `${IMG_CDN}m2NhDjvj9zfZq31o0glZbl.webp` },
+  express: { name: "Multicaixa Express", src: `${IMG_CDN}wJ3CS9Gon0H62zCj1xgvAm.webp` },
+} as const;
+const PARTNER_LOGOS = [
+  { name: "BNA", src: `${IMG_CDN}0aef7nR3NJaZdqy5ZXzvIV.webp` },
+  { name: "Casa das Estrelas", src: `${IMG_CDN}iEgepQwfmt5tnIG984mRLF.webp` },
+  { name: "Podcast", src: `${IMG_CDN}QcvoO2bRtwFFHLyNeNtrJH.webp` },
+  { name: "Sonangol", src: `${IMG_CDN}VDj1UXLtxV2qLQzPFBtp2m.webp` },
+  { name: "Unitel", src: `${IMG_CDN}X8bQ2oX76VPVA9DJ1rgOaU.webp` },
+] as const;
+
 type ReceiptAnalysis = {
   status: "consistent" | "review" | "inconsistent";
   amount: string | null;
@@ -225,9 +238,14 @@ function Checkout() {
                     <h3 id="payment-how-title">Como pagar?</h3>
                     <p>Pagamento por referência</p>
                   </div>
+                  <div className="checkout-payment-logos">
+                    {Object.values(PAYMENT_LOGOS).map((logo) => (
+                      <img key={logo.name} src={logo.src} alt={logo.name} title={logo.name} width={44} height={44} decoding="async" />
+                    ))}
+                  </div>
                 </div>
                 <div className="checkout-payment-method">
-                  <h4>1. Multicaixa Express</h4>
+                  <h4 className="checkout-method-title"><img src={PAYMENT_LOGOS.express.src} alt="" width={26} height={26} decoding="async" /> 1. Multicaixa Express</h4>
                   <div className="checkout-payment-values">
                     <div className="checkout-payment-value">
                       <span className="checkout-payment-label">Entidade</span>
@@ -278,6 +296,14 @@ function Checkout() {
               <p className="checkout-private"><LockKeyhole size={14} /> A imagem é enviada de forma segura para análise e não é guardada por esta aplicação.</p>
             </form>
           )}
+        </section>
+        <section className="checkout-partners" aria-label="Parcerias">
+          <span className="checkout-partners-title">Parcerias</span>
+          <div className="checkout-partners-row">
+            {PARTNER_LOGOS.map((logo) => (
+              <img key={logo.name} src={logo.src} alt={logo.name} title={logo.name} width={56} height={56} loading="lazy" decoding="async" />
+            ))}
+          </div>
         </section>
         <footer className="checkout-footer">Subway Surf</footer>
       </div>

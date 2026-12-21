@@ -269,3 +269,15 @@
   flex-wrap: nowrap;
   white-space: nowrap;
 }
+
+
+/* Logótipos de pagamento e parcerias no checkout */
+.subway-checkout .checkout-payment-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.subway-checkout .checkout-payment-logos { display: flex; gap: 8px; flex: 0 0 auto; }
+.subway-checkout .checkout-payment-logos img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 1px solid var(--checkout-edge); background: var(--checkout-bg); }
+.subway-checkout .checkout-method-title { display: flex; align-items: center; gap: 8px; }
+.subway-checkout .checkout-method-title img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; }
+.subway-checkout .checkout-partners { margin: 4px 0 8px; text-align: center; }
+.subway-checkout .checkout-partners-title { display: block; color: var(--checkout-muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+.subway-checkout .checkout-partners-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.subway-checkout .checkout-partners-row img { width: 56px; height: 56px; object-fit: contain; border-radius: 10px; border: 1px solid var(--checkout-edge); background: #fff; padding: 3px; }
