@@ -34,20 +34,20 @@ function safeAttributionValue(value: unknown) {
 }
 
 async function sendMetaPurchase(request: Request, receiptBase64: string, attribution: MetaAttribution = {}) {
-  const pixelId = process.env.META_PIXEL_ID;
-  const accessToken = process.env.META_ACCESS_TOKEN;
+  const pixelId = process.env["META_PIXEL_ID"];
+  const accessToken = process.env["META_ACCESS_TOKEN"];
   if (!pixelId || !accessToken) {
     return { status: "not_configured" as const };
   }
 
-  const apiVersion = process.env.META_GRAPH_API_VERSION || "v26.0";
+  const apiVersion = process.env["META_GRAPH_API_VERSION"] || "v26.0";
   const eventId = createHash("sha256").update(receiptBase64).digest("hex");
   const requestUrl = new URL(request.url);
   const forwardedFor = request.headers.get("x-forwarded-for");
   const clientIp = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || undefined;
   const userAgent = request.headers.get("user-agent") || undefined;
   const referer = request.headers.get("referer") || requestUrl.origin;
-  const suppliedEventUrl = safeAttributionValue(attribution.event_source_url);
+  const suppliedEventUrl = safeAttributionValue(attribution["event_source_url"]);
   let eventSourceUrl = referer;
   if (suppliedEventUrl) {
     try {
@@ -68,8 +68,8 @@ async function sendMetaPurchase(request: Request, receiptBase64: string, attribu
       .map((key) => [key, safeAttributionValue(attribution[key])] as const)
       .filter(([, value]) => value.length > 0),
   );
-  const fbp = safeAttributionValue(attribution.fbp);
-  const fbc = safeAttributionValue(attribution.fbc);
+  const fbp = safeAttributionValue(attribution["fbp"]);
+  const fbc = safeAttributionValue(attribution["fbc"]);
 
   const event: Record<string, unknown> = {
     event_name: "Purchase",
@@ -127,7 +127,7 @@ export const Route = createFileRoute("/api/analyze-receipt")({
           return json({ error: "Origem do pedido não autorizada." }, 403);
         }
 
-        const apiKey = process.env.LOVABLE_API_KEY;
+        const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) {
           return json({ error: "O serviço de análise por IA ainda não está configurado." }, 503);
         }
@@ -203,7 +203,7 @@ Responde SOMENTE com JSON válido neste formato:
           if (!validStatus) return json({ error: "A análise recebida não pôde ser validada." }, 502);
 
           const result: ReceiptAnalysis = {
-            status: parsed.status,
+            status: parsed.status as ReceiptAnalysis["status"],
             amount: typeof parsed.amount === "string" ? parsed.amount.slice(0, 80) : null,
             entity: typeof parsed.entity === "string" ? parsed.entity.slice(0, 40) : null,
             reference: typeof parsed.reference === "string" ? parsed.reference.slice(0, 60) : null,

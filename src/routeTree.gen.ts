@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckoutVerificacaoSubwayRouteImport } from './routes/checkout-verificacao-subway'
+import { Route as MetaRouteImport } from './routes/meta'
 import { Route as ApiAnalyzeReceiptRouteImport } from './routes/api.analyze-receipt'
+import { Route as ApiMetaEventsRouteImport } from './routes/api.meta-events'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,40 +26,74 @@ const CheckoutVerificacaoSubwayRoute =
     path: '/checkout-verificacao-subway',
     getParentRoute: () => rootRouteImport,
   } as any)
+const MetaRoute = MetaRouteImport.update({
+  id: '/meta',
+  path: '/meta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAnalyzeReceiptRoute = ApiAnalyzeReceiptRouteImport.update({
   id: '/api/analyze-receipt',
   path: '/api/analyze-receipt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaEventsRoute = ApiMetaEventsRouteImport.update({
+  id: '/api/meta-events',
+  path: '/api/meta-events',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
+  '/meta': typeof MetaRoute
   '/api/analyze-receipt': typeof ApiAnalyzeReceiptRoute
+  '/api/meta-events': typeof ApiMetaEventsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
+  '/meta': typeof MetaRoute
   '/api/analyze-receipt': typeof ApiAnalyzeReceiptRoute
+  '/api/meta-events': typeof ApiMetaEventsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/checkout-verificacao-subway': typeof CheckoutVerificacaoSubwayRoute
+  '/meta': typeof MetaRoute
   '/api/analyze-receipt': typeof ApiAnalyzeReceiptRoute
+  '/api/meta-events': typeof ApiMetaEventsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/checkout-verificacao-subway' | '/api/analyze-receipt'
+  fullPaths:
+    | '/'
+    | '/checkout-verificacao-subway'
+    | '/meta'
+    | '/api/analyze-receipt'
+    | '/api/meta-events'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/checkout-verificacao-subway' | '/api/analyze-receipt'
-  id: '__root__' | '/' | '/checkout-verificacao-subway' | '/api/analyze-receipt'
+  to:
+    | '/'
+    | '/checkout-verificacao-subway'
+    | '/meta'
+    | '/api/analyze-receipt'
+    | '/api/meta-events'
+  id:
+    | '__root__'
+    | '/'
+    | '/checkout-verificacao-subway'
+    | '/meta'
+    | '/api/analyze-receipt'
+    | '/api/meta-events'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckoutVerificacaoSubwayRoute: typeof CheckoutVerificacaoSubwayRoute
+  MetaRoute: typeof MetaRoute
   ApiAnalyzeReceiptRoute: typeof ApiAnalyzeReceiptRoute
+  ApiMetaEventsRoute: typeof ApiMetaEventsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -76,11 +112,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutVerificacaoSubwayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/meta': {
+      id: '/meta'
+      path: '/meta'
+      fullPath: '/meta'
+      preLoaderRoute: typeof MetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/analyze-receipt': {
       id: '/api/analyze-receipt'
       path: '/api/analyze-receipt'
       fullPath: '/api/analyze-receipt'
       preLoaderRoute: typeof ApiAnalyzeReceiptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta-events': {
+      id: '/api/meta-events'
+      path: '/api/meta-events'
+      fullPath: '/api/meta-events'
+      preLoaderRoute: typeof ApiMetaEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -89,7 +139,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckoutVerificacaoSubwayRoute: CheckoutVerificacaoSubwayRoute,
+  MetaRoute: MetaRoute,
   ApiAnalyzeReceiptRoute: ApiAnalyzeReceiptRoute,
+  ApiMetaEventsRoute: ApiMetaEventsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
