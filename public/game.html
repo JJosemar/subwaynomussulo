@@ -18,7 +18,7 @@
         if (e.origin !== window.location.origin) return;
         if (!e.data || e.data.type !== 'subway:start') return;
         var f = document.getElementById('external-game-frame');
-        try { f.contentWindow.postMessage({ type: 'subway:start' }, 'https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev'); } catch (_) {}
+        try { f.contentWindow.postMessage({ type: 'subway:start' }, 'https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev'); f.focus(); f.contentWindow.focus(); } catch (_) {}
       });
     </script>
   </body>
