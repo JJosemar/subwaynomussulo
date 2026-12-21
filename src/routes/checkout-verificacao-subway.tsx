@@ -53,8 +53,8 @@ function getAttributionPayload() {
 
   return {
     ...attribution,
-    fbp: cookies._fbp || "",
-    fbc: cookies._fbc || "",
+    fbp: cookies["_fbp"] || "",
+    fbc: cookies["_fbc"] || "",
     event_source_url: window.location.href,
   };
 }

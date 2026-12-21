@@ -23,7 +23,7 @@ function installPixel() {
   document.head.appendChild(script);
   const w = window as Window & { fbq?: (...args: unknown[]) => void; _fbq?: unknown };
   if (!w.fbq) {
-    const fbq = ((...args: unknown[]) => { (fbq as unknown as { queue: unknown[][] }).queue.push(args); }) as typeof w.fbq & { queue: unknown[][]; loaded?: boolean; version?: string; callMethod?: (...args: unknown[]) => void };
+    const fbq = ((...args: unknown[]) => { (fbq as unknown as { queue: unknown[][] }).queue.push(args); }) as ((...args: unknown[]) => void) & { queue: unknown[][]; loaded?: boolean; version?: string; callMethod?: (...args: unknown[]) => void };
     fbq.queue = [];
     fbq.loaded = true;
     fbq.version = "2.0";
@@ -93,7 +93,7 @@ function MetaDashboard() {
       const payload: Record<string, unknown> = { data: [event] };
       if (mode === "test") {
         if (!testCode.trim()) throw new Error("Insere o código test_event_code do Gestor de Eventos.");
-        payload.test_event_code = testCode.trim();
+        payload["test_event_code"] = testCode.trim();
       }
       const response = await fetch(endpoint.toString(), {
         method: "POST",
