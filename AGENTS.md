@@ -30,5 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Imported static application
-- Keep the uploaded HTML, CSS, JavaScript, fonts, and images byte-for-byte intact in public; the TanStack index loads the original document at / because the compiled application owns its document and routing.
+- Keep the uploaded HTML, CSS, JavaScript, fonts, and images byte-for-byte intact in public; the / route serves the original document directly from its server GET handler (no client-side fetch + document.write, which made first paint slow) because the compiled application owns its document and routing.
 - Implement internal checkout pages as TanStack routes; the test checkout keeps customer fields and selected receipts in page memory only, without sending them to Cloud or browser storage, to respect the owner's no-storage requirement.

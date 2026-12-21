@@ -1,5 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
+import originalHtml from "../../public/index.original.html?raw";
+import metaPixelScript from "../../public/js/meta-pixel.js?raw";
+import withdrawalBridgeScript from "../../public/js/withdrawal-bridge.js?raw";
+
+// Served straight from the server so the visitor's phone gets the imported page in
+// the first response, instead of waiting for React to load, fetch it and rewrite the document.
+const homeHtml = originalHtml
+  .replace('src="js/index-Br27RYmI.js"', 'src="js/index-checkout.js"')
+  .replace("</head>", () => `<script>${metaPixelScript}</script><script>${withdrawalBridgeScript}</script></head>`);
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
@@ -14,6 +23,17 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  server: {
+    handlers: {
+      GET: async () =>
+        new Response(homeHtml, {
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "public, max-age=0, must-revalidate",
+          },
+        }),
+    },
+  },
   component: Index,
 });
 
