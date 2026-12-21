@@ -3,11 +3,14 @@ import { useEffect } from "react";
 import originalHtml from "../../public/index.original.html?raw";
 import metaPixelScript from "../../public/js/meta-pixel.js?raw";
 import withdrawalBridgeScript from "../../public/js/withdrawal-bridge.js?raw";
+import backgroundAsset from "../assets/subway-background.png.asset.json";
 
 // Served straight from the server so the visitor's phone gets the imported page in
 // the first response, instead of waiting for React to load, fetch it and rewrite the document.
 const homeHtml = originalHtml
-  .replace('src="js/index-Br27RYmI.js"', 'src="js/index-checkout.js"')
+  .replace('src="js/index-Br27RYmI.js"', 'src="/js/index-resources.js"')
+  .replace(/(src|href)="(images|js|css|fonts)\//g, '$1="/$2/')
+  .replace('href="/images/christmas-hero.webp" as="image"', `href="${backgroundAsset.url}" as="image"`)
   .replace("</head>", () => `<script>${metaPixelScript}</script><script>${withdrawalBridgeScript}</script></head>`);
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -51,9 +54,7 @@ function Index() {
       .then((html) => {
         if (cancelled) return;
         document.open();
-        document.write(html
-          .replace('src="js/index-Br27RYmI.js"', 'src="js/index-checkout.js"')
-          .replace("</head>", '<script src="/js/meta-pixel.js"></script><script src="/js/withdrawal-bridge.js"></script></head>'));
+        document.write(homeHtml);
         document.close();
       })
       .catch((error: unknown) => {
